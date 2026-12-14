@@ -1,0 +1,70 @@
+\begin{abstract}
+We exclude prime solutions of a shifted product equation in three variables for $154000\le x\le 159999$. Coprimality and positivity reduce 495 possible first primes to 330. Certified factorizations exclude every possible divisor in a required residue class. The larger two primes have no assumed upper bound.
+\end{abstract}
+\section{The equation and its range}
+Put $A=56111616$ and $B=56111237$, so $A-B=379$.
+\begin{theorem}
+For all primes $x<y<z$ with $154000\le x\le 159999$ one has
+\[
+ A(x-1)(y-1)(z-1)\ne Bxyz+1 .
+\]
+\end{theorem}
+For motivation, take $F=\{7,13,17,19,23,83\}$. Then $A=\tfrac32\prod_{p\in F}(p-1)$ and $B=\prod_{p\in F}p$. The equation with equality is the condition $3\varphi(N)=2(N+1)$ for $N=Bxyz$ when $x,y,z$ are distinct primes larger than 83.
+
+\begin{proof}
+Suppose equality holds and put
+\[
+ a=A(x-1),\qquad b=Bx,\qquad d=a-b=379x-A .
+\]
+The equation $a(y-1)(z-1)=byz+1$ implies $d>0$ and $\gcd(a,b)=1$. Hence $x\ge148052$. Also,
+\[
+ 1-3/x\le(1-1/x)(1-1/y)(1-1/z)
+       =B/A+1/(Axyz)\le B/A+1/(Ax).
+\]
+Consequently $379x\le3A+1$ and $x\le444155$. The theorem concerns the stated closed subinterval of this natural range.
+
+\subsection{Reduction to two primes}
+Expansion gives two equivalent forms
+\begin{align*}
+ d\,yz&=a(y+z-1)+1,\\
+ (dy-a)z&=a(y-1)+1 .
+\end{align*}
+Both $dy-a$ and $dz-a$ are positive. In particular
+\[
+ (dy-a)(dz-a)=ab+d=:W .
+\]
+
+\subsection{A certificate for every surviving first prime}
+A necessary condition is a positive divisor $t\mid W$ with
+\[
+ t\equiv-a\pmod d .
+\]
+Indeed, take $t=dy-a$. Testing all positive divisors is safe even though the smaller factor alone would suffice.
+
+For each surviving $x$, \texttt{table} in \texttt{Proof.lean} lists the factors of $W$. We verify their product before using the list. To certify a factor $p>2$, factor $p-1$ recursively down to 2 and exhibit $g$ with
+\[
+ g^{p-1}\equiv1\pmod p,\qquad
+ g^{(p-1)/q}\not\equiv1\pmod p\quad(q\mid p-1,\ q\ \text{prime}).
+\]
+The first congruence makes $g$ a unit. Its order divides $p-1$ and cannot be a proper divisor, since then it would divide $(p-1)/q$ for some indicated $q$. Thus $\varphi(p)\ge p-1$, forcing $p$ to be prime. Enumerating all subproducts of the certified list with multiplicities now covers every divisor.
+
+\subsection{Finite check}
+The first surviving prime is $x=154027$ with $d=2264617$. The corresponding factorization of $W$ is
+\[
+ W=47\cdot 1109\cdot 395823647\cdot 3620448492821 .
+\]
+For each factor $p$ in a list, replace the current divisor set $V$, initially $\{1\}$, by $V\cup pV$. After the last factor, test $(t+a)\bmod d$ for each $t\in V$. The complete counts are
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Primes in the closed interval & 495\\
+Lists checked, from $154027$ through $159977$ & 330\\
+Divisors, deduplicated within each list & 3416\\
+Divisors meeting the congruence & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+No first prime has a possible factor $dy-a$. This proves the assertion.
+\end{proof}
+\section{Certificate files}
+In \texttt{Proof.lean}, the recursive primality witnesses and the factor table are checked by the Lean kernel as part of \texttt{main\_result}. The script \texttt{audit.py} rechecks the same integer witnesses and enumerates the divisors with sets. Its expected output is recorded in \texttt{counts.txt}.

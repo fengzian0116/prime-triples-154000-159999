@@ -1,0 +1,70 @@
+\begin{abstract}
+我们在 $154000\le x\le 159999$ 的范围内排除一个三元移位乘积方程的素数解。利用互素性和正性，首素数的候选数由 495 降至 330。利用可核验的因子分解，排除指定剩余类中的全部候选因子。证明没有预设后两个素数的上界。
+\end{abstract}
+\section{方程及其范围}
+令 $A=56111616$，$B=56111237$，则 $A-B=379$。
+\begin{theorem}
+若 $x<y<z$ 均为素数且 $154000\le x\le 159999$，则
+\[
+ A(x-1)(y-1)(z-1)\ne Bxyz+1 .
+\]
+\end{theorem}
+为说明系数的来源，取 $F=\{7,13,17,19,23,83\}$。此时 $A=\tfrac32\prod_{p\in F}(p-1)$，$B=\prod_{p\in F}p$。当 $x,y,z$ 是三个大于 83 的互异素数且 $N=Bxyz$ 时，若上式取等号，恰好对应 $3\varphi(N)=2(N+1)$。
+
+\begin{proof}
+反设等号成立，并令
+\[
+ a=A(x-1),\qquad b=Bx,\qquad d=a-b=379x-A .
+\]
+由 $a(y-1)(z-1)=byz+1$ 可知 $d>0$ 且 $\gcd(a,b)=1$。故 $x\ge148052$。又有
+\[
+ 1-3/x\le(1-1/x)(1-1/y)(1-1/z)
+       =B/A+1/(Axyz)\le B/A+1/(Ax).
+\]
+因此 $379x\le3A+1$，即 $x\le444155$。本文仅讨论该自然范围内定理指定的闭区间。
+
+\subsection{化为两个素数的问题}
+展开原式，可得两个等价的恒等式
+\begin{align*}
+ d\,yz&=a(y+z-1)+1,\\
+ (dy-a)z&=a(y-1)+1 .
+\end{align*}
+由此 $dy-a$ 与 $dz-a$ 均为正，且有
+\[
+ (dy-a)(dz-a)=ab+d=:W .
+\]
+
+\subsection{为每个保留的首素数建立证书}
+若有解，则必有正因子 $t\mid W$ 满足
+\[
+ t\equiv-a\pmod d .
+\]
+事实上，取 $t=dy-a$ 即可。虽然只需检验较小的因子，遍历所有正因子同样不会漏解。
+
+对每个保留的 $x$，\texttt{Proof.lean} 中的 \texttt{table} 给出 $W$ 的因子表。先核验表中因子的乘积。为了认证其中大于二的因子 $p$，递归分解 $p-1$，直至素数 2，同时给出满足下列条件的 $g$：
+\[
+ g^{p-1}\equiv1\pmod p,\qquad
+ g^{(p-1)/q}\not\equiv1\pmod p\quad(q\mid p-1,\ q\ \text{为素数}).
+\]
+第一式说明 $g$ 是单位。它的阶整除 $p-1$，且不可能是真因子，否则该阶必整除某个 $(p-1)/q$。故 $\varphi(p)\ge p-1$，迫使 $p$ 为素数。由此，按重数枚举已认证因子的子乘积即可覆盖每个正因子。
+
+\subsection{有限检验}
+首个保留的素数为 $x=154027$，此时 $d=2264617$。对应的分解为
+\[
+ W=47\cdot 1109\cdot 395823647\cdot 3620448492821 .
+\]
+以 $V=\{1\}$ 为初值，依次读入各个因子 $p$，每步令 $V$ 变为 $V\cup pV$。处理完所有因子后，逐一检验 $t\in V$ 对应的 $(t+a)\bmod d$。完整计数如下。
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+闭区间中的素数 & 495\\
+从 $154027$ 到 $159977$ 检查的因子表 & 330\\
+各表内部去重后的因子总数 & 3416\\
+满足同余式的因子 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+所有首素数都不可能产生所需的因子 $dy-a$，结论成立。
+\end{proof}
+\section{证书文件}
+\texttt{Proof.lean} 的 \texttt{main\_result} 使用递归素性证书和因子表，计算由 Lean 内核核验。\texttt{audit.py} 再次验证这些整数证书并用集合枚举因子。预期输出保存在 \texttt{counts.txt}。

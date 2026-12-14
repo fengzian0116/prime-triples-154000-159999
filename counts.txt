@@ -1,0 +1,3 @@
+No solution.
+States by number of unknown primes: {2: 330}
+Certificate counts: {'divisors': 3416, 'factor certificates': 330, 'pair states': 330, 'primes in interval': 495}
